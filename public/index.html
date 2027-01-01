@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>VoicePhoneController</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f1117; color: #e8e8e8; margin: 0; padding: 24px; }
+  h1 { color: #7c9cff; }
+  .card { background: #1a1d27; border-radius: 12px; padding: 20px; margin: 12px 0; }
+  input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #333; background: #0f1117; color: #e8e8e8; }
+  button { padding: 10px 18px; border-radius: 8px; border: none; background: #7c9cff; color: #0f1117; font-weight: 600; cursor: pointer; }
+  button:hover { background: #a0b3ff; }
+  #result { white-space: pre-wrap; font-family: monospace; font-size: 13px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<h1>VoicePhoneController</h1>
+<p>Control your phone with voice + Google AI Studio (Gemini).</p>
+
+<div class="card">
+  <h3>Voice Command</h3>
+  <input id="text" placeholder="e.g. open camera / call 9876543210 / search weather in delhi" />
+  <div class="row" style="margin-top:12px">
+    <button onclick="send()">Send</button>
+    <button onclick="startVoice()">🎤 Speak</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Result</h3>
+  <div id="result"></div>
+</div>
+
+<div class="card">
+  <h3>Status</h3>
+  <div id="status"></div>
+</div>
+
+<script>
+async function send() {
+  const text = document.getElementById('text').value;
+  if (!text) return;
+  document.getElementById('result').textContent = 'Processing...';
+  const r = await fetch('/api/voice', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({text}) });
+  const j = await r.json();
+  document.getElementById('result').textContent = JSON.stringify(j, null, 2);
+}
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Speech recognition not supported in this browser'); return; }
+  const rec = new SR();
+  rec.lang = 'en-IN';
+  rec.onresult = (e) => { document.getElementById('text').value = e.results[0][0].transcript; send(); };
+  rec.start();
+}
+
+async function loadStatus() {
+  const r = await fetch('/api/status');
+  const j = await r.json();
+  document.getElementById('status').textContent = JSON.stringify(j, null, 2);
+}
+loadStatus();
+</script>
+</body>
+</html>
