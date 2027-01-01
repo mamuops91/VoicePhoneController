@@ -1,1 +1,0 @@
-{"name":"voicephonecontroller","version":"1.0.0","description":"Voice controlled phone assistant powered by Google AI Studio (Gemini)","main":"index.js","scripts":{"start":"node server.js"},"keywords":["voice","android","gemini","phone-control"],"author":"","license":"MIT"}
